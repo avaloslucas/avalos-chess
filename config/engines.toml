@@ -1,0 +1,69 @@
+# Registro de motores UCI nativos para Avalos Chess
+
+[[engines]]
+id = "stockfish"
+name = "Stockfish 19"
+short = "Stockfish 19"
+pill = "Stockfish"
+protocol = "uci"
+path = "engines/stockfish-linux-x86-64-universal-19"
+avatar = "stockfish"
+color = "#10b981"
+rank = "#1"
+elo_max = 3200
+internal_max = 3640
+native_elo = true
+threads = 2
+hash_mb = 128
+enabled = true
+
+[[engines]]
+id = "obsidian"
+name = "Obsidian 16.0"
+short = "Obsidian 16.0"
+pill = "Obsidian"
+protocol = "uci"
+path = "engines/Obsidian"
+avatar = "obsidian"
+color = "#a855f7"
+rank = "#2"
+elo_max = 3200
+internal_max = 3600
+native_elo = false
+threads = 2
+hash_mb = 128
+enabled = true
+
+[[engines]]
+id = "plentychess"
+name = "PlentyChess 8.0"
+short = "PlentyChess 8.0"
+pill = "Plenty"
+protocol = "uci"
+path = "engines/PlentyChess-8.0.0-linux-avx2"
+avatar = "plentychess"
+color = "#3b82f6"
+rank = "#3"
+elo_max = 3200
+internal_max = 3580
+native_elo = false
+threads = 2
+hash_mb = 128
+enabled = true
+
+[[engines]]
+id = "reckless"
+name = "Reckless 0.9"
+short = "Reckless 0.9"
+pill = "Reckless"
+protocol = "uci"
+path = "engines/reckless-linux-avx2"
+avatar = "reckless"
+color = "#f59e0b"
+rank = "#4"
+elo_max = 3200
+internal_max = 3550
+native_elo = false
+threads = 2
+hash_mb = 128
+enabled = true

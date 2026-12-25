@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<!-- Avalos Chess v__AVALOS_VERSION__ — Edición Escritorio Rust + Motores UCI Nativos — Autor: Avalos Lucas Serafín -->
+<html lang="es" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" id="metaThemeColor" content="#1d1b18" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Avalos Chess" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1b18'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='40' fill='%23ffe600'%3E%E2%99%9E%3C/text%3E%3C/svg%3E" />
+  <title>Avalos Chess — Motores UCI Nativos</title>
+</head>
+<body>
+  <header class="top-header">
+    <div class="brand-group">
+      <div class="brand-logo" aria-hidden="true"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5v-2h14v2zm-1-4H6.5c.3-2.6 1.8-4.5 3.8-6.1L8.4 9.5l-1.9 1.2-1.2-1.8 3.2-2.7c.7-.6 1.5-1.1 2.4-1.4L10 3h3l1.1 1.7c2.4.8 4.4 3 4.9 6.3.3 2.1-.1 4.2-1 6z"/></svg></div>
+      <h1 class="brand-title">Avalos Chess</h1>
+    </div>
+
+    <nav class="main-tabs" role="tablist" aria-label="Modos">
+      <button type="button" class="tab-btn active" id="tabBtn-play" data-tab="play" role="tab" aria-selected="true" aria-controls="pane-play">
+        <span aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg></span>
+        <span>Juego</span>
+        <span class="tab-live-dot visible" id="liveGameDot" title="Partida activa" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="tab-btn" id="tabBtn-analysis" data-tab="analysis" role="tab" aria-selected="false" aria-controls="pane-analysis">
+        <span aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+        <span>Análisis</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabBtn-review" data-tab="review" role="tab" aria-selected="false" aria-controls="pane-review">
+        <span aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg></span>
+        <span>Base</span>
+      </button>
+    </nav>
+
+    <div class="header-controls">
+      <button type="button" class="settings-trigger-btn" id="settingsPopoverBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="settingsPopover" title="Apariencia y Ajustes">
+        <span class="pill-ico" id="uiThemePillIcon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg></span>
+        <span>Ajustes</span>
+      </button>
+
+      <button type="button" class="icon-btn immersive-toggle-btn" id="immersiveToggleBtn" title="Modo Inmersivo — Pantalla completa (Z / F11)" aria-label="Activar modo inmersivo en pantalla completa">
+        <span aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/><circle cx="12" cy="12" r="2.2"/></svg></span>
+      </button>
+
+      <button type="button" class="icon-btn" id="soundToggleBtn" title="Sonido" aria-label="Activar o desactivar sonido" aria-pressed="true">
+        <span id="soundIcon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg></span>
+      </button>
+
+      <button type="button" class="icon-btn" id="shortcutsBtn" title="Atajos de teclado (?)" aria-label="Atajos de teclado">
+        <span aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 1c0 1.6-2.5 2-2.5 3.6"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none"/></svg></span>
+      </button>
+
+      <button type="button" class="icon-btn" id="aboutBtn" title="Acerca de Avalos Chess" aria-label="Acerca de Avalos Chess">
+        <span aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="16" x2="12" y2="11"/><circle cx="12" cy="8" r="0.8" fill="currentColor" stroke="none"/></svg></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="settings-popover" id="settingsPopover" role="dialog" aria-label="Apariencia y Ajustes" hidden>
+    <div class="settings-pop-header">
+      <span>Apariencia y Preferencias</span>
+      <button type="button" class="secondary-btn btn-compact" id="btnCloseSettingsPopover" aria-label="Cerrar ajustes"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="settings-pop-field">
+      <label class="section-label" for="uiColorSchemeSelect">Tema visual</label>
+      <select id="uiColorSchemeSelect" aria-label="Tema visual">
+        <option value="auto" selected>Sistema</option>
+        <option value="dark">Oscuro</option>
+        <option value="light">Claro</option>
+        <option value="neon">Neón</option>
+        <option value="kids">Infantil</option>
+        <option value="classic">Clásico</option>
+      </select>
+    </div>
+    <div class="settings-pop-field">
+      <label class="section-label" for="pieceThemeSelect">Juego de piezas</label>
+      <select id="pieceThemeSelect" aria-label="Juego de piezas">
+        <option value="merida" selected>Merida</option>
+        <option value="cburnett">Cburnett</option>
+        <option value="alpha">Alpha</option>
+        <option value="leipzig">Leipzig</option>
+        <option value="staunton">Staunton</option>
+        <option value="kids">Kids</option>
+        <option value="fritz">Fritz 1</option>
+      </select>
+    </div>
+    <div class="settings-pop-field">
+      <label class="section-label" for="boardThemeSelect">Tablero</label>
+      <select id="boardThemeSelect" aria-label="Tema del tablero">
+        <option value="walnut" selected>Madera</option>
+        <option value="mahogany">Caoba</option>
+        <option value="emerald">Esmeralda</option>
+        <option value="fide">FIDE</option>
+        <option value="marble">Mármol</option>
+        <option value="parchment">Pergamino</option>
+        <option value="slate">Océano</option>
+        <option value="neon">Neón</option>
+        <option value="kids">Kids</option>
+        <option value="fritz">1-bit</option>
+      </select>
+    </div>
+    <div class="settings-pop-divider"></div>
+    <label class="settings-toggle-row">
+      <span>Barra de evaluación en Juego</span>
+      <input type="checkbox" id="optShowEvalBar" checked />
+    </label>
+    <label class="settings-toggle-row" title="Promociona automáticamente a Dama (mantén Shift para elegir otra pieza)">
+      <span>Auto-coronar a Dama</span>
+      <input type="checkbox" id="optAutoQueen" />
+    </label>
+    <label class="settings-toggle-row">
+      <span>Mostrar coordenadas (a–h, 1–8)</span>
+      <input type="checkbox" id="optShowCoords" checked />
+    </label>
+  </div>
+
+  <div class="immersive-hud-bar" id="immersiveHudBar">
+    <div class="immersive-hud-left">
+      <span class="immersive-brand"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5v-2h14v2zm-1-4H6.5c.3-2.6 1.8-4.5 3.8-6.1L8.4 9.5l-1.9 1.2-1.2-1.8 3.2-2.7c.7-.6 1.5-1.1 2.4-1.4L10 3h3l1.1 1.7c2.4.8 4.4 3 4.9 6.3.3 2.1-.1 4.2-1 6z"/></svg> Avalos</span>
+      <span class="immersive-divider" aria-hidden="true">•</span>
+      <span class="immersive-status" id="immStatusText">Inmersivo</span>
+    </div>
+    <div class="immersive-hud-actions">
+      <button type="button" class="imm-btn" id="btnImmNewGame" title="Nueva partida" aria-label="Nueva partida"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg></button>
+      <button type="button" class="imm-btn" id="btnImmPrev" title="Jugada anterior (←)" aria-label="Jugada anterior"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><polygon points="16,5 6,12 16,19"/></svg></button>
+      <button type="button" class="imm-btn" id="btnImmNext" title="Jugada siguiente (→)" aria-label="Jugada siguiente"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><polygon points="8,5 18,12 8,19"/></svg></button>
+      <button type="button" class="imm-btn" id="btnImmUndo" title="Deshacer (U)" aria-label="Deshacer jugada"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button type="button" class="imm-btn" id="btnImmHint" title="Sugerencia (H)" aria-label="Pedir sugerencia"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2.3h6c0-1.1.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg></button>
+      <button type="button" class="imm-btn" id="btnImmFlip" title="Girar tablero (F)" aria-label="Girar tablero"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15.5-6.3L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.3L21 16"/><path d="M16 16h5v5"/></svg></button>
+      <select class="imm-select" id="immPieceSelect" title="Piezas" aria-label="Juego de piezas en modo inmersivo">
+        <option value="merida">Merida</option>
+        <option value="cburnett">Cburnett</option>
+        <option value="alpha">Alpha</option>
+        <option value="leipzig">Leipzig</option>
+        <option value="staunton">Staunton</option>
+        <option value="kids">Kids</option>
+        <option value="fritz">Fritz 1</option>
+      </select>
+      <select class="imm-select" id="immBoardSelect" title="Tablero" aria-label="Tema del tablero en modo inmersivo">
+        <option value="walnut">Madera</option>
+        <option value="mahogany">Caoba</option>
+        <option value="emerald">Esmeralda</option>
+        <option value="fide">FIDE</option>
+        <option value="marble">Mármol</option>
+        <option value="parchment">Pergamino</option>
+        <option value="slate">Océano</option>
+        <option value="neon">Neón</option>
+        <option value="kids">Kids</option>
+        <option value="fritz">1-bit</option>
+      </select>
+      <button type="button" class="imm-btn active-pill" id="btnImmToggleEval" title="Mostrar u ocultar evaluación" aria-label="Alternar barra de evaluación" aria-pressed="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg></button>
+      <button type="button" class="imm-btn" id="btnImmSound" title="Sonido" aria-label="Activar o desactivar sonido"><span id="immSoundIcon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg></span></button>
+      <button type="button" class="imm-btn" id="btnImmFullscreen" title="Pantalla completa" aria-label="Alternar pantalla completa" aria-pressed="false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M21 8V3h-5M3 16v5h5M16 21h5v-5"/></svg></button>
+      <button type="button" class="imm-btn imm-exit-btn" id="btnExitImmersive" title="Salir del modo inmersivo (Z / Esc)" aria-label="Salir del modo inmersivo"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+  </div>
+
+  <main class="workspace">
+    <section class="board-stage">
+      <div class="player-bar" id="topPlayerBar">
+        <div class="player-info">
+          <div class="player-avatar" id="topPlayerAvatar"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3.2-4.2 7.4-6 12-5.5L21 4l-1.5 5c1 1 1.5 2 1.5 3s-.5 2-1.5 3L21 20l-6-2.5c-4.6.5-8.8-1.3-12-5.5z"/><circle cx="8.5" cy="10.8" r="1" fill="currentColor" stroke="none"/></svg></div>
+          <div>
+            <div class="player-name-row">
+              <span class="player-name" id="topPlayerName">Stockfish 19</span>
+              <span class="player-elo-badge" id="topPlayerElo">2000</span>
+            </div>
+            <div class="captures-row">
+              <span id="topPlayerCaptures"></span>
+              <span class="mat-diff" id="topPlayerMatDiff"></span>
+            </div>
+          </div>
+        </div>
+        <div class="clock-box" id="topClock">10:00</div>
+      </div>
+
+      <div class="board-and-eval">
+        <div class="eval-bar-container" id="evalBarContainer" title="Evaluación Stockfish">
+          <div class="eval-score-label top" id="evalTopLabel"></div>
+          <div class="eval-bar-white" id="evalBarWhite" style="transform: scaleY(0.5);"></div>
+          <div class="eval-score-label bottom" id="evalBottomLabel">0.0</div>
+        </div>
+
+        <div class="board-wrapper board-theme-walnut" id="boardWrapper">
+          <div class="chessboard-grid" id="chessboardGrid"></div>
+          <svg class="board-arrows-svg" id="boardArrowsSvg" viewBox="0 0 800 800"></svg>
+          <div class="inline-promo-picker" id="inlinePromoPicker" role="dialog" aria-label="Elegir pieza de coronación"></div>
+        </div>
+      </div>
+
+      <div class="player-bar" id="bottomPlayerBar">
+        <div class="player-info">
+          <div class="player-avatar" id="bottomPlayerAvatar"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></div>
+          <div>
+            <div class="player-name-row">
+              <span class="player-name" id="bottomPlayerName">Tú</span>
+              <span class="player-elo-badge" id="bottomPlayerElo">Blancas</span>
+            </div>
+            <div class="captures-row">
+              <span id="bottomPlayerCaptures"></span>
+              <span class="mat-diff" id="bottomPlayerMatDiff"></span>
+            </div>
+          </div>
+        </div>
+        <div class="clock-box active-turn" id="bottomClock">10:00</div>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="opening-banner">
+        <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          <span class="eco-pill" id="ecoCodePill">A00</span>
+          <strong id="openingNameLabel">Inicial</strong>
+        </div>
+        <span style="font-size: 11px; color: var(--text-secondary); white-space:nowrap;" id="modeStatusBadge">Activo</span>
+      </div>
+
+      <!-- TAB 1: JUEGO -->
+      <div class="tab-pane active" id="pane-play" role="tabpanel" aria-labelledby="tabBtn-play">
+        <div class="play-compact-bar" id="playCompactBar">
+          <div class="play-compact-summary">
+            <span id="playCompactEngine">Stockfish 19</span>
+            <span class="play-compact-meta" id="playCompactMeta">• 2000 • 10 min</span>
+          </div>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            <button type="button" class="secondary-btn btn-compact" id="btnTogglePlaySetup" title="Cambiar motor, ELO o tiempo">Cambiar</button>
+            <button type="button" class="primary-green-btn btn-compact" id="btnQuickNewGame" title="Iniciar nueva partida">Nueva</button>
+          </div>
+        </div>
+
+        <div class="play-setup-wrap" id="playSetupWrap">
+        <div>
+          <div class="section-label">Motor</div>
+          <div class="engine-cards-grid" id="playEngineCards" role="radiogroup" aria-label="Motor rival">
+            <div class="engine-card selected" data-engine="stockfish" role="radio" aria-checked="true" tabindex="0" title="Stockfish 19 NNUE (Nativo)">
+              <div class="engine-card-title">
+                <span class="engine-card-name"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3.2-4.2 7.4-6 12-5.5L21 4l-1.5 5c1 1 1.5 2 1.5 3s-.5 2-1.5 3L21 20l-6-2.5c-4.6.5-8.8-1.3-12-5.5z"/><circle cx="8.5" cy="10.8" r="1" fill="currentColor" stroke="none"/></svg> Stockfish 19</span>
+                <span style="color:var(--accent-emerald);">#1</span>
+              </div>
+            </div>
+            <div class="engine-card" data-engine="obsidian" role="radio" aria-checked="false" tabindex="0" title="Obsidian 16.0 (Nativo)">
+              <div class="engine-card-title">
+                <span class="engine-card-name"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 20 8.5 16.5 21 7.5 21 4 8.5"/><polyline points="4 8.5 12 12 20 8.5"/><line x1="12" y1="12" x2="12" y2="21"/></svg> Obsidian 16.0</span>
+                <span style="color:var(--accent-purple);">#2</span>
+              </div>
+            </div>
+            <div class="engine-card" data-engine="plentychess" role="radio" aria-checked="false" tabindex="0" title="PlentyChess 8.0 (Nativo)">
+              <div class="engine-card-title">
+                <span class="engine-card-name"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13,2 4,14 11,14 10,22 20,10 13,10"/></svg> PlentyChess 8.0</span>
+                <span style="color:var(--accent-blue);">#3</span>
+              </div>
+            </div>
+            <div class="engine-card" data-engine="reckless" role="radio" aria-checked="false" tabindex="0" title="Reckless 0.9 (Nativo)">
+              <div class="engine-card-title">
+                <span class="engine-card-name"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c2.5 3.2 6 5.5 6 10.5a6 6 0 0 1-12 0c0-2.4 1.1-4.5 2.5-6 .2 1.7 1.2 2.5 2 2.5-.5-2.5.5-5 1.5-7z"/></svg> Reckless 0.9</span>
+                <span style="color:var(--accent-amber);">#4</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <div class="control-group">
+            <label class="section-label" for="eloSlider" style="display:block;">ELO: <strong id="eloSliderValue" style="color:var(--accent-primary);">2000</strong> <span id="eloLevelTag" style="font-weight:600; color:var(--text-muted); text-transform:none;">• Avanzado</span></label>
+            <input type="range" id="eloSlider" min="800" max="3200" step="20" value="2000" aria-label="Nivel ELO" />
+            <div class="elo-presets-row" id="eloPresetsRow">
+              <button type="button" class="elo-preset-btn" data-elo="1000" title="Principiante (1000 ELO)">1000</button>
+              <button type="button" class="elo-preset-btn" data-elo="1500" title="Club (1500 ELO)">1500</button>
+              <button type="button" class="elo-preset-btn active" data-elo="2000" title="Avanzado (2000 ELO)">2000</button>
+              <button type="button" class="elo-preset-btn" data-elo="2500" title="Maestro (2500 ELO)">2500</button>
+              <button type="button" class="elo-preset-btn" data-elo="max" title="Fuerza máxima del motor">Máx</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="section-label" for="timeControlSelect" style="display:block;">Tiempo</label>
+            <select id="timeControlSelect">
+              <option value="60|0">Bullet 1 min</option>
+              <option value="180|2">Blitz 3+2</option>
+              <option value="300|0">Blitz 5 min</option>
+              <option value="600|0" selected>Rápida 10 min</option>
+              <option value="900|10">Clásica 15+10</option>
+              <option value="0|0">Sin reloj (Libre)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <div class="control-group">
+            <label class="section-label" for="playerColorSelect" style="display:block;">Color</label>
+            <select id="playerColorSelect">
+              <option value="w" selected>Blancas</option>
+              <option value="b">Negras</option>
+              <option value="random">Azar</option>
+              <option value="human">2 Jugadores</option>
+            </select>
+          </div>
+
+          <div class="control-group" style="display:flex; flex-direction:column; justify-content:center;">
+            <button type="button" class="primary-green-btn" id="btnNewGame" style="width:100%;" title="Iniciar nueva partida">
+              <span aria-hidden="true"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg></span>
+              <span>Nueva</span>
+            </button>
+          </div>
+        </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:7px;">
+          <button type="button" class="secondary-btn labeled-action-btn" id="btnHintMove" title="Sugerencia táctica (H)" aria-label="Sugerencia táctica"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2.3h6c0-1.1.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg><span>Pista</span></button>
+          <button type="button" class="secondary-btn labeled-action-btn" id="btnUndoPlayMove" title="Deshacer jugada (U)" aria-label="Deshacer jugada"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Deshacer</span></button>
+          <button type="button" class="secondary-btn labeled-action-btn btn-resign" id="btnResignGame" title="Rendirse (doble clic para confirmar)" aria-label="Rendirse"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4.5L17 13H5"/></svg><span>Rendirse</span></button>
+        </div>
+      </div>
+
+      <!-- TAB 2: ANÁLISIS -->
+      <div class="tab-pane" id="pane-analysis" role="tabpanel" aria-labelledby="tabBtn-analysis">
+        <div id="returnToGameBanner" class="return-to-game-banner" style="display:none; background:var(--accent-primary-bg); border:1px solid var(--accent-primary); border-radius:5px; padding:6px 10px; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="font-size:11px; line-height:1.25; min-width:0; flex:1;">
+            <strong style="color:var(--accent-primary); display:block;" id="analysisSyncLabel"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg> Partida en curso</strong>
+            <div style="color:var(--text-secondary); font-size:10.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="analysisLastMoveEval">Evaluando...</div>
+          </div>
+          <div class="analysis-toolbar-actions" style="display:flex; gap:5px; flex-shrink:0;">
+            <button type="button" class="secondary-btn btn-compact" id="btnSyncFromGame" title="Sincronizar con partida" aria-label="Sincronizar con partida"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></button>
+            <button type="button" class="primary-green-btn btn-compact" id="btnReturnToGame" title="Volver al juego"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> Juego</button>
+          </div>
+        </div>
+
+        <div class="analysis-box-card" style="display:flex; flex-direction:column; gap:6px;">
+          <div class="analysis-toolbar-row" style="display:flex; justify-content:space-between; align-items:center; gap:6px; min-width:0;">
+            <label class="section-label" for="analysisCustomInput" style="margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">FEN / SAN</label>
+            <div class="analysis-toolbar-actions" style="display:flex; gap:5px; flex-shrink:0;">
+              <button type="button" class="secondary-btn btn-compact btn-editor-toggle labeled-action-btn" id="btnToggleBoardEditor" title="Editor de tablero" aria-label="Abrir editor de tablero"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg><span>Editor</span></button>
+              <button type="button" class="secondary-btn btn-compact labeled-action-btn" id="btnNewCleanAnalysis" title="Posición inicial" aria-label="Posición inicial"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3.5 3.5 0 0 0-1.6 6.6L8.5 16h7l-1.9-6.4A3.5 3.5 0 0 0 12 3zM6 18h12v3H6v-3z"/></svg><span>Inicio</span></button>
+              <button type="button" class="secondary-btn btn-compact labeled-action-btn" id="btnCopyAnalysisFen" title="Copiar FEN" aria-label="Copiar FEN"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>FEN</span></button>
+            </div>
+          </div>
+          <div class="analysis-input-bar">
+            <input
+              type="text"
+              id="analysisCustomInput"
+              class="analysis-text-input"
+              aria-label="Ingresar jugada SAN, PGN o FEN"
+              placeholder="e4, FEN o PGN..."
+            />
+            <button type="button" class="primary-green-btn btn-compact" id="btnApplyAnalysisInput" title="Aplicar y analizar">
+              Ir
+            </button>
+          </div>
+        </div>
+
+        <div class="board-editor-panel" id="boardEditorPanel">
+          <div class="editor-header-row" style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <span class="section-label" style="margin:0; color:var(--accent-primary);"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg> Editor</span>
+            <div class="analysis-toolbar-actions" style="display:flex; gap:4px; flex-shrink:0;">
+              <button type="button" class="secondary-btn btn-compact" id="btnEditorKingsOnly" title="Dejar solo ambos reyes para armar finales">Reyes</button>
+              <button type="button" class="secondary-btn btn-compact" id="btnEditorEmptyBoard" title="Vaciar tablero" aria-label="Vaciar tablero"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v5M14 11v5"/></svg></button>
+              <button type="button" class="secondary-btn btn-compact" id="btnEditorStartBoard" title="Posición inicial" aria-label="Posición inicial"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3.5 3.5 0 0 0-1.6 6.6L8.5 16h7l-1.9-6.4A3.5 3.5 0 0 0 12 3zM6 18h12v3H6v-3z"/></svg></button>
+            </div>
+          </div>
+
+          <div class="editor-palette-grid" id="editorPaletteWhite"></div>
+          <div class="editor-palette-grid" id="editorPaletteBlack"></div>
+
+          <div class="editor-turn-row">
+            <button type="button" class="turn-toggle-btn active-turn-choice" id="btnEditorTurnW" title="Juegan Blancas"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#f8fafc" stroke="#334155" stroke-width="2"/></svg> Blancas</button>
+            <button type="button" class="turn-toggle-btn" id="btnEditorTurnB" title="Juegan Negras"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/></svg> Negras</button>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="secondary-btn btn-compact" id="btnEditorPlayFromHere" style="flex:1;" title="Jugar esta posición contra el motor">Jugar</button>
+              <button type="button" class="primary-green-btn btn-compact" id="btnEditorDoneAnalyze" style="flex:1;" title="Analizar posición"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Listo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="analysis-engine-pills" id="analysisEnginePills">
+          <button type="button" class="secondary-btn btn-compact" data-engine="stockfish">Stockfish</button>
+          <button type="button" class="secondary-btn btn-compact active-engine-pill" data-engine="obsidian">Obsidian</button>
+          <button type="button" class="secondary-btn btn-compact" data-engine="plentychess">Plenty</button>
+          <button type="button" class="secondary-btn btn-compact" data-engine="reckless">Reckless</button>
+        </div>
+
+        <div class="analysis-box-card" style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; color:var(--text-secondary); padding:5px 8px;">
+          <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            <strong style="color:var(--text-strong);" id="analysisEngineStatus">Listo</strong>
+            <span style="margin-left:6px;" id="analysisMetrics">D14 • 2.8M nps</span>
+          </div>
+          <button type="button" class="instant-analyze-btn btn-compare-4" id="btnCompareAll3" title="Comparar los 4 motores" aria-label="Comparar los 4 motores"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13,2 4,14 11,14 10,22 20,10 13,10"/></svg> Comparar 4</button>
+        </div>
+
+        <div class="multipv-list" id="multiPvContainer">
+          <div class="pv-row"><span class="pv-eval-pill white-adv">+0.25</span><span class="pv-moves-text">1. e4 e5 2. Nf3 Nc6 3. Bb5</span></div>
+          <div class="pv-row"><span class="pv-eval-pill white-adv">+0.20</span><span class="pv-moves-text">1. d4 Nf6 2. c4 e6 3. Nf3</span></div>
+          <div class="pv-row"><span class="pv-eval-pill white-adv">+0.15</span><span class="pv-moves-text">1. c4 e5 2. Nc3 Nf6</span></div>
+        </div>
+
+        <div id="compare3Container" style="display:none;">
+          <div class="section-label">4 Motores</div>
+          <div class="compare-grid" id="compare3Grid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: BASE Y REVISIÓN -->
+      <div class="tab-pane" id="pane-review" role="tabpanel" aria-labelledby="tabBtn-review">
+        <div class="accuracy-cards">
+          <div class="acc-card">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:var(--text-strong);" id="revWhiteName"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M10 4h4"/><path d="M5 18h14l1-9-4.5 3L12 7l-3.5 5L4 9l1 9z"/><path d="M5 21h14"/></svg> Blancas</div>
+            </div>
+            <div class="acc-value" style="color:var(--accent-green-bright);" id="revWhiteAcc">--%</div>
+          </div>
+          <div class="acc-card">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:var(--text-strong);" id="revBlackName"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v4h-2zM9 4h6v2H9zM5 18h14l1.2-9-4.7 3.2L12 7l-3.5 5.2L3.8 9 5 18zm0 2h14v2H5v-2z"/></svg> Negras</div>
+            </div>
+            <div class="acc-value" style="color:var(--accent-primary);" id="revBlackAcc">--%</div>
+          </div>
+        </div>
+
+        <div class="analysis-box-card review-counts-grid" id="reviewCountsGrid">
+          <button type="button" class="review-count-chip" data-rev-cat="brilliant" title="Saltar a jugadas Brillantes"><span style="color:var(--accent-cyan); font-weight:800;">!!</span> <strong id="cntBrilliant">0</strong></button>
+          <button type="button" class="review-count-chip" data-rev-cat="great" title="Saltar a Grandes Jugadas"><span style="color:var(--accent-primary); font-weight:800;">!</span> <strong id="cntGreat">0</strong></button>
+          <button type="button" class="review-count-chip" data-rev-cat="best" title="Saltar a Mejores Jugadas"><span style="color:var(--accent-green-bright); font-weight:800;">★</span> <strong id="cntBest">0</strong></button>
+          <button type="button" class="review-count-chip" data-rev-cat="inaccuracy" title="Saltar a Imprecisiones"><span style="color:var(--accent-amber); font-weight:800;">?!</span> <strong id="cntInacc">0</strong></button>
+          <button type="button" class="review-count-chip" data-rev-cat="mistake" title="Saltar a Errores"><span style="color:var(--verdict-mistake); font-weight:800;">?</span> <strong id="cntMistake">0</strong></button>
+          <button type="button" class="review-count-chip" data-rev-cat="blunder" title="Saltar a Errores Graves"><span style="color:var(--accent-red); font-weight:800;">??</span> <strong id="cntBlunder">0</strong></button>
+        </div>
+
+        <div class="review-actions-grid">
+          <button type="button" class="primary-green-btn btn-compact labeled-action-btn" id="btnRunGameReview" title="Revisar partida"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Revisar</span></button>
+          <button type="button" class="secondary-btn btn-compact labeled-action-btn" id="btnSaveCurrentToDb" title="Guardar partida" aria-label="Guardar partida"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>Guardar</span></button>
+          <button type="button" class="secondary-btn btn-compact labeled-action-btn" id="btnUploadPgnFile" title="Importar archivo .PGN (o arrastra un archivo a la ventana)" aria-label="Importar archivo PGN"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg><span>Archivo</span></button>
+          <button type="button" class="secondary-btn btn-compact labeled-action-btn" id="btnOpenPgnModal" title="Texto PGN" aria-label="Importar o exportar texto PGN"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span>PGN</span></button>
+          <input type="file" id="pgnFileInput" accept=".pgn,.txt" style="display:none;" aria-label="Seleccionar archivo PGN" />
+        </div>
+
+        <div class="review-progress-wrap" id="reviewProgressWrap" aria-live="polite">
+          <div class="review-progress-meta">
+            <span id="reviewProgressText">Analizando partida...</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span id="reviewProgressPct">0%</span>
+              <button type="button" class="btn-cancel-review" id="btnCancelReview" title="Cancelar revisión en curso">Cancelar</button>
+            </div>
+          </div>
+          <div class="review-progress-track">
+            <div class="review-progress-fill" id="reviewProgressFill"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="db-header-row">
+            <label class="section-label" for="dbSearchInput" style="margin:0;" id="dbTotalCountLabel">Base (6)</label>
+            <input type="text" id="dbSearchInput" class="analysis-text-input db-search-input" aria-label="Buscar partidas" placeholder="Buscar..." />
+          </div>
+          <div class="db-games-list" id="dbGamesList"></div>
+        </div>
+      </div>
+
+      <!-- PLANILLA Y GRÁFICO -->
+      <div class="moves-and-chart">
+        <div class="board-quick-bar">
+          <div class="nav-controls">
+            <button type="button" class="nav-btn" id="btnFirstMove" title="Inicio (↑)" aria-label="Primera jugada"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="2.5" height="14" rx="1"/><polygon points="19,5 9,12 19,19"/></svg></button>
+            <button type="button" class="nav-btn" id="btnPrevMove" title="Anterior (←)" aria-label="Jugada anterior"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><polygon points="16,5 6,12 16,19"/></svg></button>
+            <button type="button" class="nav-btn" id="btnNextMove" title="Siguiente (→)" aria-label="Jugada siguiente"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><polygon points="8,5 18,12 8,19"/></svg></button>
+            <button type="button" class="nav-btn" id="btnLastMove" title="Final (↓)" aria-label="Última jugada"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><rect x="17.5" y="5" width="2.5" height="14" rx="1"/><polygon points="5,5 15,12 5,19"/></svg></button>
+            <button type="button" class="nav-btn" id="btnFlipBoard" title="Girar tablero (F)" aria-label="Girar tablero"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15.5-6.3L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.3L21 16"/><path d="M16 16h5v5"/></svg></button>
+          </div>
+
+          <button type="button" class="instant-analyze-btn" id="btnQuickAnalyze" title="Analizar posición (A)" aria-label="Analizar posición">
+            <span aria-hidden="true"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13,2 4,14 11,14 10,22 20,10 13,10"/></svg></span>
+            <span>Analizar</span>
+          </button>
+        </div>
+
+        <div class="moves-header-bar">
+          <span>Jugadas</span>
+          <span id="moveCoachFeedback" style="font-weight:700; white-space:nowrap; flex-shrink:0;"></span>
+        </div>
+
+        <div class="behind-live-banner" id="behindLiveBanner">
+          <span id="behindLiveText">Viendo historial</span>
+          <button type="button" class="primary-green-btn btn-compact" id="btnReturnLiveNow">Volver en vivo →</button>
+        </div>
+
+        <div class="move-sheet" id="moveSheet"></div>
+
+        <div class="eval-chart-box" title="Ventaja (clic para navegar)">
+          <svg class="eval-chart-svg" id="evalChartSvg" viewBox="0 0 400 66" preserveAspectRatio="none" aria-label="Gráfico de ventaja"></svg>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="dragGhostPiece" class="drag-ghost-piece" aria-hidden="true"></div>
+  <div id="kidsConfettiLayer" class="kids-confetti-layer" aria-hidden="true"></div>
+  <div id="avalosDropdownMenu" class="avalos-dd-menu" role="listbox" hidden></div>
+  <div id="avalosToast" class="avalos-toast" role="status" aria-live="polite"></div>
+  <div id="pgnDropOverlay" class="pgn-drop-overlay" aria-hidden="true"><div class="pgn-drop-box">Suelta tu archivo .PGN para importar partidas</div></div>
+
+  <!-- MODAL 1: FIN DE PARTIDA -->
+  <div class="modal-backdrop" id="gameOverModal" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+    <div class="modal-card" style="text-align:center;">
+      <div class="mate-trophy" id="gameOverIcon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v5a6 6 0 0 1-12 0V4z"/><path d="M6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3"/><path d="M12 15v4M8 21h8"/></svg></div>
+      <h2 id="gameOverTitle" style="font-size:21px; font-weight:800; color:var(--text-strong); margin-bottom:5px;">¡Jaque Mate!</h2>
+      <p id="gameOverSubtitle" style="color:var(--text-secondary); font-size:13px; margin-bottom:14px;">Victoria</p>
+
+      <div class="analysis-box-card" style="padding:10px; margin-bottom:14px; display:flex; justify-content:space-around;">
+        <div>
+          <div style="font-size:11px; color:var(--text-secondary);">Blancas</div>
+          <div style="font-weight:700; font-size:13.5px; color:var(--text-strong);" id="modalWhitePlayer">Tú</div>
+        </div>
+        <div style="font-size:19px; font-weight:800; color:var(--accent-primary);" id="modalResultScore">1 - 0</div>
+        <div>
+          <div style="font-size:11px; color:var(--text-secondary);">Negras</div>
+          <div style="font-weight:700; font-size:13.5px; color:var(--text-strong);" id="modalBlackPlayer">Stockfish 19</div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="primary-green-btn" id="modalBtnReviewGame"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Revisar Partida</button>
+        <div class="modal-actions-row" style="display:flex; gap:7px;">
+          <button type="button" class="secondary-btn" id="modalBtnAnalyzePos" style="flex:1;" title="Analizar posición"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13,2 4,14 11,14 10,22 20,10 13,10"/></svg> Analizar</button>
+          <button type="button" class="secondary-btn" id="modalBtnRematch" style="flex:1;" title="Nueva partida"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15.5-6.3L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.3L21 16"/><path d="M16 16h5v5"/></svg> Nueva</button>
+          <button type="button" class="secondary-btn" id="modalBtnClose" title="Cerrar" aria-label="Cerrar"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CORONACIÓN -->
+  <div class="modal-backdrop" id="promotionModal" role="dialog" aria-modal="true" aria-labelledby="promotionModalTitle">
+    <div class="modal-card" style="max-width:360px; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="width:28px;"></div>
+        <h3 id="promotionModalTitle" style="font-size:16px; font-weight:700; color:var(--text-strong);">Coronación</h3>
+        <button type="button" class="secondary-btn btn-compact" id="btnCancelPromotion" title="Cancelar (Esc)" aria-label="Cancelar coronación"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="promo-choices" id="promoChoicesContainer"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: PGN -->
+  <div class="modal-backdrop" id="pgnModal" role="dialog" aria-modal="true" aria-labelledby="pgnModalTitle">
+    <div class="modal-card" style="max-width:500px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="pgnModalTitle" style="font-size:15.5px; font-weight:700; color:var(--text-strong);"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PGN</h3>
+        <button type="button" class="secondary-btn btn-compact" id="btnClosePgnModal" aria-label="Cerrar"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <textarea id="pgnTextarea" rows="8" class="analysis-text-input" aria-label="Texto PGN" style="width:100%; padding:10px; font-size:12px; resize:vertical;" placeholder="Pega PGN aquí..."></textarea>
+      <div class="modal-actions-row" style="display:flex; gap:8px; margin-top:10px; justify-content:flex-end;">
+        <button type="button" class="secondary-btn" id="btnCopyPgn" title="Copiar PGN"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button>
+        <button type="button" class="primary-green-btn" id="btnImportPgn" title="Importar PGN"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg> Importar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ACERCA DE -->
+  <div class="modal-backdrop" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
+    <div class="modal-card" style="text-align:center; max-width:420px;">
+      <div class="brand-logo" style="width:48px; height:48px; font-size:26px; margin:0 auto 8px; border-radius:10px;" aria-hidden="true"><svg class="ui-ico filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5v-2h14v2zm-1-4H6.5c.3-2.6 1.8-4.5 3.8-6.1L8.4 9.5l-1.9 1.2-1.2-1.8 3.2-2.7c.7-.6 1.5-1.1 2.4-1.4L10 3h3l1.1 1.7c2.4.8 4.4 3 4.9 6.3.3 2.1-.1 4.2-1 6z"/></svg></div>
+      <h2 id="aboutModalTitle" style="font-size:20px; font-weight:800; color:var(--text-strong);">Avalos Chess</h2>
+      <p id="aboutVersionBadge" style="font-size:12px; color:var(--accent-primary); font-weight:700; margin-top:2px;">v__AVALOS_VERSION__ • Multi-Motor Offline</p>
+
+      <div class="analysis-box-card" style="padding:12px; margin:12px 0; text-align:left; font-size:12px; line-height:1.55;">
+        <div><span style="color:var(--text-secondary);">Autor:</span> <strong style="color:var(--text-strong);">Avalos Lucas Serafín</strong></div>
+        <div><span style="color:var(--text-secondary);">Email:</span> <a href="mailto:avaloslucas@gmail.com" style="color:var(--accent-primary); text-decoration:none; font-weight:600;">avaloslucas@gmail.com</a></div>
+        <hr style="border:none; border-top:1px solid var(--border-subtle); margin:8px 0;" />
+        <div id="aboutEnginesSummary" style="font-size:11px; color:var(--text-secondary);">
+          Stockfish 19 NNUE • Obsidian 16.0 • PlentyChess 8.0 • Reckless 0.9 (UCI Nativo + Rust)
+        </div>
+        <div style="font-size:10px; color:var(--text-muted); margin-top:6px; line-height:1.4;">
+          Backend nativo en Rust + SQLite + WebView. Motores UCI open-source: Stockfish, Obsidian, PlentyChess, Reckless. Piezas SVG: C.M.L. Burnett, E. Bentzen, A.H. Marroquín, rna (Lichess).
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="secondary-btn" id="btnOpenShortcutsFromAbout" style="flex:1;">Atajos (?)</button>
+        <button type="button" class="primary-green-btn" id="btnCloseAboutModal" style="flex:1;">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: ATAJOS DE TECLADO -->
+  <div class="modal-backdrop" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="shortcutsModalTitle">
+    <div class="modal-card" style="max-width:460px; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="shortcutsModalTitle" style="font-size:16px; font-weight:800; color:var(--text-strong);">Atajos de Teclado y Navegación</h3>
+        <button type="button" class="secondary-btn btn-compact" id="btnCloseShortcutsModal" aria-label="Cerrar"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="shortcuts-grid">
+        <div class="shortcut-row"><span>Inmersivo pantalla completa</span><span class="kbd-key">Z / F11</span></div>
+        <div class="shortcut-row"><span>Girar tablero</span><span class="kbd-key">F</span></div>
+        <div class="shortcut-row"><span>Navegar jugadas</span><span class="kbd-key">← → / Rueda</span></div>
+        <div class="shortcut-row"><span>Inicio / Final</span><span class="kbd-key">↑ / ↓</span></div>
+        <div class="shortcut-row"><span>Analizar posición</span><span class="kbd-key">A</span></div>
+        <div class="shortcut-row"><span>Sugerencia táctica</span><span class="kbd-key">H</span></div>
+        <div class="shortcut-row"><span>Deshacer jugada</span><span class="kbd-key">U</span></div>
+        <div class="shortcut-row"><span>Coronación rápida</span><span class="kbd-key">Q R B N</span></div>
+        <div class="shortcut-row"><span>Flechas / Marcar</span><span class="kbd-key">Clic der.</span></div>
+        <div class="shortcut-row"><span>Cerrar / Salir</span><span class="kbd-key">Esc</span></div>
+      </div>
+      <button type="button" class="primary-green-btn" id="btnAcceptShortcutsModal" style="width:100%;">Entendido</button>
+    </div>
+  </div>
+
+  <script type="module" src="/frontend/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+SELF="$(readlink -f "$0")"
+HERE="${SELF%/*}"
+
+export AVALOS_RESOURCES_DIR="${HERE}/usr/share/avalos-chess"
+export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+${LD_LIBRARY_PATH}:}${HERE}/usr/lib"
+
+exec "${HERE}/usr/bin/avalos-chess" "$@"

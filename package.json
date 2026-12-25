@@ -1,0 +1,21 @@
+{
+  "name": "avalos-chess",
+  "private": true,
+  "version": "2.7.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "tauri": "tauri",
+    "appimage": "bash packaging/build-appimage.sh"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.5.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.5.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}

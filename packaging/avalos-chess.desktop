@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Avalos Chess
+GenericName=Chess GUI
+Comment=Ajedrez de escritorio con motores UCI nativos (Stockfish, Obsidian, PlentyChess, Reckless)
+Exec=avalos-chess %U
+Icon=avalos-chess
+Categories=Game;BoardGame;
+Keywords=chess;ajedrez;stockfish;uci;obsidian;plentychess;reckless;
+Terminal=false
+StartupNotify=true
+StartupWMClass=avalos-chess
